@@ -497,6 +497,8 @@ import IdentifierControlRenderer from '@/components/IdentifierControlRenderer.vu
 import IdentifierControlTester from '@/testers/IdentifierControlTester.js'
 import NumberControlRenderer from '@/components/NumberControlRenderer.vue'
 import NumberControlTester from '@/testers/NumberControlTester.js'
+import MixedTypeControlRenderer from '@/components/MixedTypeControlRenderer.vue'
+import MixedTypeControlTester from '@/testers/MixedTypeControlTester.js'
 import Samples from '@/views/Samples.vue'
 import Experiments from '@/views/Experiments.vue'
 import Datasets from '@/views/Datasets.vue'
@@ -514,6 +516,7 @@ import DataTable from '@/components/shared/DataTable.vue'
 const renderers = [
     ...vuetifyRenderers,
     { tester: NumberControlTester, renderer: NumberControlRenderer },
+    { tester: MixedTypeControlTester, renderer: MixedTypeControlRenderer },
     { tester: IdentifierControlTester, renderer: IdentifierControlRenderer }
 ]
 

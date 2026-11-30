@@ -184,6 +184,9 @@ import VerticalCheckboxControlRenderer from '@/components/VerticalCheckboxContro
 import VerticalCheckboxControlTester from '@/testers/VerticalCheckboxControlTester.js'
 import NumberControlRenderer from '@/components/NumberControlRenderer.vue'
 import NumberControlTester from '@/testers/NumberControlTester.js'
+import MixedTypeControlRenderer from '@/components/MixedTypeControlRenderer.vue'
+import MixedTypeControlTester from '@/testers/MixedTypeControlTester.js'
+import { isMissingValue } from '@/utils/mixedValue.js'
 import InstrumentModelControlRenderer from '@/components/InstrumentModelControlRenderer.vue'
 import InstrumentModelControlTester from '@/testers/InstrumentModelControlTester.js'
 
@@ -196,6 +199,10 @@ const renderers = [
     {
         tester: NumberControlTester,
         renderer: NumberControlRenderer
+    },
+    {
+        tester: MixedTypeControlTester,
+        renderer: MixedTypeControlRenderer
     },
     {
         tester: ReferenceResourceControlTester,
@@ -439,8 +446,10 @@ export default defineComponent({
             let _this = this
             let dis = false
             this.data = event.data
+            // a required value is missing when it is absent, blank or an empty list: an empty list is
+            // truthy, and the number 0 is a value
             _.forEach(_this.data_schema.required, function (r) {
-                if (!_this.data[r]) {
+                if (isMissingValue(_this.data[r])) {
                     dis = true
                 }
             })

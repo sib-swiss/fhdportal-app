@@ -12,7 +12,11 @@ export const useSchemaStore = defineStore('schema', {
             if (!schema || typeof schema !== 'object') return
             if (schema.properties) {
                 for (const prop of Object.values(schema.properties)) {
-                    if (Array.isArray(prop.type) && !('default' in prop)) {
+                    // A union that holds numbers (an extra attribute's value) gets no default: an empty string
+                    // would fix its type as text, and would pass as a value of a required field.
+                    const holdsNumbers = Array.isArray(prop.type) &&
+                        (prop.type.includes('number') || prop.type.includes('integer'))
+                    if (Array.isArray(prop.type) && !holdsNumbers && !('default' in prop)) {
                         prop.default = ''
                     } else {
                         this._patchMultiTypeDefaults(prop)
