@@ -170,7 +170,7 @@ export const useDatasetStore = defineStore('datasets', {
             study_id: params.study_id,
             dataset: {
               properties: this.datasets[idx].properties,
-              dataset_type: 'Dataset',
+              dataset_type: this.datasets[idx].dataset_type || 'Dataset',
             },
           }
           this.editDataset(param)

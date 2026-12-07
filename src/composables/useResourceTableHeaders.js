@@ -34,6 +34,14 @@ export function useResourceTableHeaders({
         const types = _.uniq(_.map(items, typeKey)).filter(Boolean)
         const schemas = await useSchemaStore().getSchemas()
 
+        // The list views of the API flatten a few fields of a resource (title, public_id, sample_public_id, ...); the others
+        // exist only in `properties`. A column of such a field would read `item[field]` and stay empty: it reads
+        // `properties.<field>` instead (its key stays the field, so the cell slots `item.<field>` keep working).
+        const inProperties = (field) =>
+            !_.some(items, (item) => item && field in item) &&
+            _.some(items, (item) => item?.properties && field in item.properties)
+        const column = (def) => (inProperties(def.value) ? { ...def, key: def.value, value: `properties.${def.value}` } : def)
+
         const built = [idHeader]
         const seen = new Set()
         types.forEach((type) => {
@@ -45,12 +53,14 @@ export function useResourceTableHeaders({
                 const described = isDescription(label)
                 built.push(
                     value === 'title'
-                        ? flexColumn({ value, title: titleCaseFromSnake(label), sortable: true })
-                        : fitColumn({
-                              value,
-                              title: described ? 'Description' : titleCaseFromSnake(label),
-                              sortable: true
-                          })
+                        ? flexColumn(column({ value, title: titleCaseFromSnake(label), sortable: true }))
+                        : fitColumn(
+                              column({
+                                  value,
+                                  title: described ? 'Description' : titleCaseFromSnake(label),
+                                  sortable: true
+                              })
+                          )
                 )
             })
         })

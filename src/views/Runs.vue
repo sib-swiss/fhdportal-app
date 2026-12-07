@@ -56,6 +56,9 @@
                                 <template #header.molecularexperiment_public_id="{}"
                                     >Experiment</template
                                 >
+                                <template #header.imageexperiment_public_id="{}"
+                                    >Experiment</template
+                                >
                                 <template #header.sdafile_public_ids="{}">Files</template>
                                 <template #item.public_id="{ item }">
                                     <CopyIdCell :value="item.public_id" />
@@ -119,6 +122,35 @@
                                             </span>
                                         </v-tooltip>
                                     </v-btn>
+                                </template>
+                                <template #item.imageexperiment_public_id="{ item }">
+                                    <v-btn
+                                        v-if="item.properties.imageexperiment_public_id"
+                                        size="small"
+                                        variant="outlined"
+                                        @click="
+                                            showResource(
+                                                item.properties.imageexperiment_public_id,
+                                                'imageExperiment'
+                                            )
+                                        "
+                                    >
+                                        <v-icon class="mr-1" icon="mdi-eye-outline" />
+                                        {{ formatId(item.properties.imageexperiment_public_id) }}
+                                        <v-tooltip activator="parent" location="top">
+                                            <span style="white-space: pre-line">
+                                                {{
+                                                    getResourceName(
+                                                        item.properties.imageexperiment_public_id,
+                                                        'imageExperiment'
+                                                    )
+                                                }}
+                                            </span>
+                                        </v-tooltip>
+                                    </v-btn>
+                                </template>
+                                <template #item.dimension_extents="{ item }">
+                                    {{ formatExtents(item.properties.dimension_extents) }}
                                 </template>
                                 <template #item.run_file_type="{ value }">
                                     <v-chip size="small">
@@ -487,6 +519,15 @@ export default defineComponent({
             this.modal.data = {}
             this.modal.type = { name: '', label: '' }
             this.modal.hide_upload = false
+        },
+        // Volume of an image in pixels: "x × y × z", and the tilts if there are some
+        formatExtents(extents) {
+            if (!extents) return ''
+            const size = ['x', 'y', 'z']
+                .map((axis) => extents[axis])
+                .filter((n) => n !== undefined && n !== null)
+                .join(' × ')
+            return extents.tilts ? `${size} (${extents.tilts} tilts)` : size
         },
         formatId(value) {
             return value.substring(6, 7) + '0' + value.replace(/^CHFEGA.0+/, '')

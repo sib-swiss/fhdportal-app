@@ -26,7 +26,7 @@
                         <DataTable
                             table-id="wizard-analyses"
                             :items="analyses"
-                            :headers="tableHeaders"
+                            :headers="analysisHeaders"
                             v-model:search="search"
                             v-model:selected="selectedAnalyses"
                             show-select
@@ -52,6 +52,7 @@
 
                             <template #header.sample_public_ids="{}">Samples</template>
                             <template #header.molecularexperiment_public_ids="{}">Experiments</template>
+                            <template #header.imageexperiment_public_ids="{}">Experiments</template>
                             <template #header.sdafile_public_ids="{}">Files</template>
                             <template #item.public_id="{ item }">
                                 <CopyIdCell :value="item.public_id" />
@@ -67,19 +68,19 @@
                             </template>
 
                             <template #item.sample_public_ids="{ item }">
-                                <v-menu>
+                                <v-menu v-if="idsOf(item, 'sample_public_ids').length">
                                     <template #activator="{ props }">
                                         <v-btn color="info" v-bind="props" size="small" variant="outlined">
-                                            {{ item.properties.sample_public_ids.length }}
+                                            {{ idsOf(item, 'sample_public_ids').length }}
                                             sample<template
-                                                v-if="item.properties.sample_public_ids.length > 1"
+                                                v-if="idsOf(item, 'sample_public_ids').length > 1"
                                                 >s</template
                                             ><v-icon icon="mdi-menu-down" />
                                         </v-btn>
                                     </template>
                                     <v-list>
                                         <v-list-item
-                                            v-for="(public_id, index) in item.properties.sample_public_ids"
+                                            v-for="(public_id, index) in idsOf(item, 'sample_public_ids')"
                                             :key="index"
                                             :value="public_id"
                                         >
@@ -94,7 +95,7 @@
                             </template>
 
                             <template #item.molecularexperiment_public_ids="{ item }">
-                                <v-menu>
+                                <v-menu v-if="idsOf(item, 'molecularexperiment_public_ids').length">
                                     <template #activator="{ props }">
                                         <v-btn
                                             color="info"
@@ -103,10 +104,10 @@
                                             variant="outlined"
                                             open-on-focus
                                         >
-                                            {{ item.properties.molecularexperiment_public_ids.length }}
+                                            {{ idsOf(item, 'molecularexperiment_public_ids').length }}
                                             experiment<template
                                                 v-if="
-                                                    item.properties.molecularexperiment_public_ids
+                                                    idsOf(item, 'molecularexperiment_public_ids')
                                                         .length > 1
                                                 "
                                                 >s</template
@@ -115,8 +116,7 @@
                                     </template>
                                     <v-list>
                                         <v-list-item
-                                            v-for="(public_id, index) in item.properties
-                                                .molecularexperiment_public_ids"
+                                            v-for="(public_id, index) in idsOf(item, 'molecularexperiment_public_ids')"
                                             :key="index"
                                             :value="public_id"
                                         >
@@ -132,8 +132,43 @@
                                 </v-menu>
                             </template>
 
+                            <template #item.imageexperiment_public_ids="{ item }">
+                                <v-menu v-if="idsOf(item, 'imageexperiment_public_ids').length">
+                                    <template #activator="{ props }">
+                                        <v-btn
+                                            color="info"
+                                            v-bind="props"
+                                            size="small"
+                                            variant="outlined"
+                                            open-on-focus
+                                        >
+                                            {{ idsOf(item, 'imageexperiment_public_ids').length }}
+                                            experiment<template
+                                                v-if="idsOf(item, 'imageexperiment_public_ids').length > 1"
+                                                >s</template
+                                            ><v-icon icon="mdi-menu-down" />
+                                        </v-btn>
+                                    </template>
+                                    <v-list>
+                                        <v-list-item
+                                            v-for="(public_id, index) in idsOf(item, 'imageexperiment_public_ids')"
+                                            :key="index"
+                                            :value="public_id"
+                                        >
+                                            <v-list-item-title
+                                                @click="showResource(public_id, 'imageExperiment')"
+                                            >
+                                                <span>
+                                                    {{ getResourceName(public_id, 'imageExperiment') }}
+                                                </span>
+                                            </v-list-item-title>
+                                        </v-list-item>
+                                    </v-list>
+                                </v-menu>
+                            </template>
+
                             <template #item.sdafile_public_ids="{ item }">
-                                <CountChip :items="item.properties.sdafile_public_ids" label="file" />
+                                <CountChip :items="idsOf(item, 'sdafile_public_ids')" label="file" />
                             </template>
                             <template #item.analysis_type="{ value }">
                                 <InitialsChip :name="value" />
@@ -259,6 +294,25 @@ export default defineComponent({
         ...mapState(useSampleStore, ['samples']),
         ...mapState(useExperimentStore, ['experiments']),
         ...mapState(useSchemaStore, ['schemas']),
+        // The experiments of an analysis are in a column that depends on its type (molecular or image)
+        analysisHeaders() {
+            const isImage = (a) => /^image/i.test(a.analysis_type ?? '')
+            const hasImage = this.analyses.some(isImage)
+            const hasMolecular = this.analyses.some((a) => !isImage(a))
+            return this.tableHeaders.flatMap((h) => {
+                if (h.value !== 'molecularexperiment_public_ids') return [h]
+                const out = []
+                if (hasMolecular || !hasImage) out.push(h)
+                if (hasImage)
+                    out.push({
+                        ...h,
+                        title: 'Experiments',
+                        value: 'imageexperiment_public_ids',
+                        key: 'imageexperiment_public_ids'
+                    })
+                return out
+            })
+        },
         analysisTypes() {
             return this.study?.analysisTypes ?? []
         },
@@ -316,6 +370,11 @@ export default defineComponent({
         }
     },
     methods: {
+        // A list of ids of an analysis; an analysis of another type (or one imported without links) does not have it
+        idsOf(item, key) {
+            const ids = item.properties?.[key]
+            return Array.isArray(ids) ? ids : []
+        },
         deleteActions() {
             return [
                 {

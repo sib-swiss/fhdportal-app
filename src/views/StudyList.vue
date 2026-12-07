@@ -7,6 +7,29 @@
                     <v-progress-circular color="primary" indeterminate></v-progress-circular>
                 </p>
                 <div v-else>
+                        <v-alert
+                            v-if="needsSshKey"
+                            type="info"
+                            variant="tonal"
+                            density="comfortable"
+                            class="mb-4"
+                            data-test="ssh-key-banner"
+                        >
+                            <div class="d-flex flex-wrap align-center justify-space-between ga-4">
+                                <span>
+                                    <strong>One step before your first submission:</strong> add your SSH public
+                                    key. It lets you upload your encrypted files to the SFTP inbox.
+                                </span>
+                                <v-btn
+                                    color="info"
+                                    variant="flat"
+                                    prepend-icon="mdi-key-plus"
+                                    to="/keys"
+                                >
+                                    Add SSH key
+                                </v-btn>
+                            </div>
+                        </v-alert>
                         <DataTable
                             table-id="submissions"
                             :items="visibleStudies"
@@ -17,7 +40,11 @@
                         >
                             <template #no-data>
                                 <div class="pa-4 text-center">
-                                    <p class="text-center" v-if="showNewStudy">
+                                    <p class="text-center" v-if="needsSshKey">
+                                        No submissions yet. Add your SSH public key first, then click "New
+                                        Submission".
+                                    </p>
+                                    <p class="text-center" v-else-if="showNewStudy">
                                         No submissions yet. Click "New Submission" to get started.
                                     </p>
                                     <p class="text-center" v-else>No submissions found</p>
@@ -294,14 +321,17 @@ export default defineComponent({
             if (this.from !== 'submission') return this.studies
             return this.studies.filter((study) => study.creator_username === this.user.id)
         },
+        // The submitter has no SSH key yet: the files cannot be uploaded, so a submission cannot start
+        needsSshKey() {
+            return this.showNewStudy && (this.user.sshPublicKeys?.length ?? 0) === 0
+        },
         primaryAction() {
             if (!this.showNewStudy) return null
-            const hasSshKey = this.user.sshPublicKeys.length > 0
             return {
                 label: 'New Submission',
                 icon: 'mdi-plus',
-                disabled: !hasSshKey,
-                tooltip: hasSshKey ? undefined : 'Please first upload a public SSH key'
+                disabled: this.needsSshKey,
+                tooltip: this.needsSshKey ? 'Add your SSH public key first (profile menu > Keys)' : undefined
             }
         }
     },
