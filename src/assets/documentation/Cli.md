@@ -2,6 +2,8 @@
 
 A command-line interface tool for working with FHDportal submission bundles and metadata validation. FHDportal is a submission platform for the Federated European Genome-phenome Archive (FEGA), developed by the SIB Swiss Institute of Bioinformatics.
 
+> **New to submission bundles?** The [user manual](/user_manual#register-a-submission-with-a-submission-bundle-the-fega-cli-tool) explains what each table contains and how the tables refer to each other, with a complete cancer example that includes clinical data in OMOP format.
+
 ## Binary Distribution
 
 For easier deployment and usage, the FHDportal CLI available as pre-built binaries.

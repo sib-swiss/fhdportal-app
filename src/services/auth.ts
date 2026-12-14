@@ -15,7 +15,45 @@ const keycloak = new Keycloak(options)
 let authenticated: boolean
 let store: Store | null = null
 
+// The fragment of a link to a heading of a page (/user_manual#create-validate-and-upload-the-bundle) is lost in the
+// round trip to Keycloak: keep it for the time of the login, and hand it to the application once it is started
+// (takeRestoredHash(), used by main.ts to scroll to the heading). Keycloak's own fragments (#error=..., #state=...)
+// are not kept.
+const KEYCLOAK_FRAGMENT = /[#&](state|error|code|session_state|iss)=/
+const PENDING_HASH_KEY = 'fega.pendingHash'
+let restoredHash = ''
+
+function rememberHash(): void {
+    const { hash, pathname } = window.location
+    if (hash && !KEYCLOAK_FRAGMENT.test(hash)) {
+        sessionStorage.setItem(PENDING_HASH_KEY, JSON.stringify({ pathname, hash }))
+    }
+}
+
+function recallHash(): string {
+    const raw = sessionStorage.getItem(PENDING_HASH_KEY)
+    if (!raw) return ''
+    try {
+        const pending = JSON.parse(raw)
+        if (pending.pathname === window.location.pathname) {
+            sessionStorage.removeItem(PENDING_HASH_KEY)
+            return pending.hash
+        }
+    } catch {
+        sessionStorage.removeItem(PENDING_HASH_KEY)
+    }
+    return ''
+}
+
+// The fragment of the page that was asked for, if it was lost in the login round trip (once)
+function takeRestoredHash(): string {
+    const hash = restoredHash
+    restoredHash = ''
+    return hash
+}
+
 async function init(onInitCallback: () => void): Promise<void> {
+    rememberHash()
     try {
         let initOptions = {
             onLoad: 'check-sso',
@@ -35,6 +73,7 @@ async function init(onInitCallback: () => void): Promise<void> {
             }
         }
         authenticated = await keycloak.init(initOptions)
+        restoredHash = recallHash()
         onInitCallback()
     } catch (error) {
         if (error.error === 'login_required') {
@@ -95,6 +134,7 @@ function logout(url: string): void {
 
 const service = {
     init,
+    takeRestoredHash,
     initStore,
     refreshToken,
     logout,

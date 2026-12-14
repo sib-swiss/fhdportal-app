@@ -28,6 +28,20 @@ export default defineComponent({
 </script>
 
 <style>
+.UserManual .doc-toc {
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  border-radius: 8px;
+  padding: 4px 16px;
+  margin-bottom: 24px;
+}
+.UserManual .doc-toc ul {
+  margin-bottom: 0;
+}
+.UserManual h2,
+.UserManual h3,
+.UserManual h4 {
+  scroll-margin-top: 72px;
+}
 .UserManual img {
   max-width: 100%;
   height: auto;

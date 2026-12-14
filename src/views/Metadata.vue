@@ -3,6 +3,12 @@
         <v-sheet min-height="70vh" rounded="lg">
             <v-container fluid style="position: relative">
                 <PageTitle title="Metadata" />
+                <v-alert type="info" variant="tonal" density="comfortable" class="mb-4" data-test="bundle-manual-link">
+                    <strong>New to submission bundles?</strong>
+                    The
+                    <router-link :to="bundleManual" class="alert-link">user manual</router-link>
+                    explains what each table contains and how the tables refer to each other, with a complete cancer example that includes clinical data in OMOP format.
+                </v-alert>
                 <v-card min-height="70vh" elevation="0">
                     <v-card-text>
                         <div v-if="version == 1">
@@ -89,6 +95,8 @@ export default defineComponent({
     data() {
         return {
             version: 2,
+            // the section of the user manual about the tables of a submission bundle
+            bundleManual: '/user_manual#register-a-submission-with-a-submission-bundle-the-fega-cli-tool',
             activeResource: 'Study',
             activeSchema: 'data_schema'
         }
@@ -123,3 +131,16 @@ export default defineComponent({
     }
 })
 </script>
+
+<style scoped>
+/* a link in an alert takes the colour of the alert instead of the browser blue */
+.alert-link {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.alert-link:hover {
+    text-decoration-thickness: 2px;
+}
+</style>

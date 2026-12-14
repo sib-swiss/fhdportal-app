@@ -50,6 +50,12 @@ const renderApp = () => {
     app.use(authPlugin, { pinia })
     app.use(_)
     app.use(router)
+    // go to the heading of the page that was asked for (/user_manual#heading): the router starts without the fragment
+    // that the login check took away
+    const restoredHash = authService.takeRestoredHash()
+    if (restoredHash) {
+        router.isReady().then(() => router.replace({ ...router.currentRoute.value, hash: restoredHash }))
+    }
     app.use(PerfectScrollbarPlugin)
     app.use(VueTablerIcons)
 
