@@ -80,7 +80,7 @@ fega template -o templates.zip
 
 ## Example dataset
 
-A mimimal submission dataset can be downloaded from [https://fhd-portal-dev.vital-it.ch/fega-test-submission.zip](https://fhd-portal-dev.vital-it.ch/fega-test-submission.zip).
+A complete example of a submission bundle, with fake patients and files, can be downloaded as [colorectal-demo.zip](/colorectal-demo.zip): a colorectal cancer study with germline and tumour samples, exome and RNA sequencing, variant calling and gene counts. It is the example of the [user manual](/user_manual#register-a-submission-with-a-submission-bundle-the-fega-cli-tool), and it passes `fega validate`. Unzip it to see the tables and the `manifest.yaml`.
 
 ## Usage
 

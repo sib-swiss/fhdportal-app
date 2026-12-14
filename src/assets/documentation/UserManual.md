@@ -240,6 +240,8 @@ A dataset is the unit that is released to the catalogue and that users request a
 
 ### Create, validate and upload the bundle
 
+The tables of this section are available as a ready-to-use bundle: [colorectal-demo.zip](/colorectal-demo.zip). Unzip it to start from a working example, or to try `fega validate` before filling in your own tables.
+
 1. Install the FEGA command line tool: see [**Documentation > CLI**](/cli).
 
 2. Download the latest schemas and the empty tables (`studies.tsv`, `samples.tsv`, `molecular_experiments.tsv`, `molecular_runs.tsv`, `molecular_analyses.tsv`, `datasets.tsv`):
