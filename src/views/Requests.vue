@@ -49,6 +49,19 @@
                     </template>
 
                     <template #item.actions="{ item }">
+                        <v-btn
+                            v-if="item.request_status === 'approved'"
+                            class="mr-2"
+                            color="info"
+                            density="compact"
+                            prepend-icon="mdi-download"
+                            :loading="downloadingMetadata.includes(item.request_id)"
+                            :disabled="downloadingMetadata.includes(item.request_id)"
+                            data-test="download-metadata"
+                            @click="downloadMetadata(item)"
+                        >
+                            metadata (TSV)
+                        </v-btn>
                         <template
                             v-if="
                                 item.request_status === 'approved' &&
@@ -116,6 +129,7 @@ export default {
             search: '',
             loading: true,
             hideExpired: false,
+            downloadingMetadata: [],
 
             confirmAction: {
                 id: null,
@@ -153,12 +167,8 @@ export default {
         },
 
         hasVisibleActions() {
-            return this.visibleRequests.some((item) => {
-                if (item.request_status !== 'approved') return false
-                if (item.doa_object_expiration && this.isNotExpired(item.doa_object_expiration))
-                    return true
-                return !!item.error_message
-            })
+            // the metadata of an approved request can always be downloaded
+            return this.visibleRequests.some((item) => item.request_status === 'approved')
         },
 
         visibleHeaders() {
@@ -189,6 +199,28 @@ export default {
 
         isNotExpired(inputStr) {
             return moment(inputStr).isAfter()
+        },
+
+        downloadMetadata(request) {
+            const requestStore = useRequestStore()
+            const id = request.request_id
+            this.downloadingMetadata.push(id)
+
+            requestStore
+                .downloadDatasetMetadata(request.dataset_public_id)
+                .then((res) => {
+                    const link = document.createElement('a')
+                    link.href = window.URL.createObjectURL(
+                        new Blob([res.data], { type: 'application/zip' })
+                    )
+                    link.download = `${request.dataset_public_id}-metadata.zip`
+                    link.click()
+                    window.URL.revokeObjectURL(link.href)
+                })
+                .catch(() => notifyError('Failed to download the metadata. Please try later.'))
+                .finally(() => {
+                    this.downloadingMetadata = this.downloadingMetadata.filter((r) => r !== id)
+                })
         },
 
         showDownload(request) {

@@ -331,3 +331,4 @@ While ideally, the access request is managed by a Data Access Committee portal, 
     ![image-20260304142512066](./assets/figure15.png)
 29. As administrator of FHDportal, click on **ADMIN -> Dataset Requests** at the bottom of the left navigation menu. All requests are listed and can be **approved** or **rejected**. 
     ![image-20260304142826680](./assets/figure16.png)
+30. The requester follows the request in **My Dataset Downloads**. Once the request is approved, this page also offers the button **metadata (TSV)**: it downloads a ZIP archive with the metadata of the dataset, one tab-separated file per type of resource (`studies.tsv`, `datasets.tsv`, `samples.tsv`, `molecular_experiments.tsv`, `molecular_runs.tsv`, `molecular_analyses.tsv`, `files.tsv`, and the `image_` tables for image datasets). The resources are linked by their public ids. Several values in a cell are separated by `;`. The archive can be opened in a spreadsheet or read by a script.

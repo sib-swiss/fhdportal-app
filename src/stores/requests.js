@@ -39,6 +39,12 @@ export const useRequestStore = defineStore('requests', {
                     .catch((err) => reject(err))
             })
         },
+        // The metadata of the dataset (study, samples, experiments, runs, analyses, files): TSV files in a ZIP archive
+        downloadDatasetMetadata(datasetId) {
+            return HTTP.get(`/datasets/${encodeURIComponent(datasetId)}/metadata`, {
+                responseType: 'blob'
+            })
+        },
         getRequestTokens(requestId) {
             return new Promise((resolve, reject) => {
                 HTTP.get(`/requests/${encodeURIComponent(requestId)}/tokens`)
